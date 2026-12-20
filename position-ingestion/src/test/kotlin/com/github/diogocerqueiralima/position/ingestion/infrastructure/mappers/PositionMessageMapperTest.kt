@@ -17,23 +17,24 @@ class PositionMessageMapperTest {
         val message = PositionMessageMapper.toMessage(position, Instant.parse("2026-03-05T07:08:09.250Z"))
 
         assertEquals(1772694489250, message.timestamp)
-        assertEquals(38.7223, message.latitude)
-        assertEquals(-9.1393, message.longitude)
-        assertEquals(12.5f, message.altitude)
-        assertEquals(18.0f, message.speed)
-        assertEquals(90.0f, message.heading)
-        assertEquals(8, message.satelliteCount)
-        assertEquals(0.9f, message.hdop)
-        assertEquals(1.3f, message.vdop)
-        assertEquals(1.6f, message.pdop)
-        assertEquals(FixTypeMessage.FIX_3D, message.fixType)
+        val data = message.position
+        assertEquals(38.7223, data.latitude)
+        assertEquals(-9.1393, data.longitude)
+        assertEquals(12.5f, data.altitude)
+        assertEquals(18.0f, data.speed)
+        assertEquals(90.0f, data.heading)
+        assertEquals(8, data.satelliteCount)
+        assertEquals(0.9f, data.hdop)
+        assertEquals(1.3f, data.vdop)
+        assertEquals(1.6f, data.pdop)
+        assertEquals(FixTypeMessage.FIX_3D, data.fixType)
     }
 
     @Test
     fun `writes every fix type`() {
 
         val fixTypes = FixType.entries.map {
-            PositionMessageMapper.toMessage(position.copy(fixType = it), Instant.EPOCH).fixType.name
+            PositionMessageMapper.toMessage(position.copy(fixType = it), Instant.EPOCH).position.fixType.name
         }
 
         assertEquals(FixType.entries.map { it.name }, fixTypes)

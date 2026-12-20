@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package com.github.diogocerqueiralima.schema.proto;
+
+import "position.proto";
+
+option java_multiple_files = true;
+
+// What a device publishes over MQTT: the metadata described in vehicle-tracker-firmware docs/data/overview.md
+// and one of the data objects.
+message DeviceReport {
+
+  // Time of the report in milliseconds since the epoch
+  int64 timestamp = 1;
+
+  oneof data {
+    Position position = 2;
+  }
+
+}

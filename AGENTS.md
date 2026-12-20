@@ -82,6 +82,7 @@ When modifying code, agents should:
 2. Do not break existing functionality.
 3. Add comments and docs where needed to explain change purpose. Javadoc (KDoc for Kotlin) for public methods and classes, inline comments for complex logic inside methods.
 4. Inline comments use numbered enumerations — "1.", "1.1", "2.", etc. — to mark steps or logic explained. Helps readability, especially complex sections.
+5. Code lines must not exceed 120 characters.
 
 # Goal for AI Agents
 

@@ -15,7 +15,7 @@ import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
-import com.github.diogocerqueiralima.schema.proto.Position as PositionMessage
+import com.github.diogocerqueiralima.schema.proto.DeviceReport as DeviceReportMessage
 
 private const val MQTT_PORT = 1883
 private const val TOPIC = "devices/integration-test/position"
@@ -65,18 +65,18 @@ class PositionIngestionUseCaseIT {
                 val messages = List(4) {
                     val publish = publishes.receive(5, TimeUnit.SECONDS)
                     assertNotNull(publish.orElse(null), "message ${it + 1} did not arrive")
-                    PositionMessage.parseFrom(publish.get().payloadAsBytes)
+                    DeviceReportMessage.parseFrom(publish.get().payloadAsBytes)
                 }
 
                 assertEquals(false, publishes.receive(500, TimeUnit.MILLISECONDS).isPresent)
 
                 // 4. The messages keep the order of the file, one report interval apart
-                assertEquals(listOf(38.7075, 41.1579, 37.0194, 0.0), messages.map { it.latitude })
-                assertEquals(listOf(-9.1364, -8.6291, -7.9304, 0.0), messages.map { it.longitude })
-                assertEquals(listOf(9, 11, 4, 0), messages.map { it.satelliteCount })
+                assertEquals(listOf(38.7075, 41.1579, 37.0194, 0.0), messages.map { it.position.latitude })
+                assertEquals(listOf(-9.1364, -8.6291, -7.9304, 0.0), messages.map { it.position.longitude })
+                assertEquals(listOf(9, 11, 4, 0), messages.map { it.position.satelliteCount })
                 assertEquals(
                     listOf(FixType.FIX_3D, FixType.FIX_3D, FixType.FIX_2D, FixType.NO_FIX),
-                    messages.map { it.fixType }
+                    messages.map { it.position.fixType }
                 )
                 assertEquals(List(3) { 100L }, messages.zipWithNext { a, b -> b.timestamp - a.timestamp })
             }

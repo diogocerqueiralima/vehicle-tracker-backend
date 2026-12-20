@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: ingestion-service
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.ByteArraySerializer
+      # A message counts as published only once every in-sync replica has it
+      acks: all
+  main:
+    # The service has no web server, so it has to be told to keep running
+    keep-alive: true
+
+mqtt:
+  url: ${MQTT_URL:}
+  client-id: ${MQTT_CLIENT_ID:ingestion-service}
+  certificate: ${MQTT_CERTIFICATE_PATH:}
+  session-expiry-seconds: ${MQTT_SESSION_EXPIRY_SECONDS:3600}
