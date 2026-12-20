@@ -23,7 +23,7 @@ interface IngestionUseCase {
     fun ingest(@Valid command: IngestDataCommand)
 
     /**
-     * Rejects a message that cannot be decoded, keeping it for later analysis.
+     * Rejects a message that cannot be processed, keeping it for later analysis.
      *
      * @param command the reject message command.
      * @throws OperationFailedException if the message cannot be published.

@@ -1,6 +1,6 @@
 package com.github.diogocerqueiralima.ingestion.service.infrastructure.adapters
 
-import com.github.diogocerqueiralima.ingestion.service.domain.model.DataType
+import com.github.diogocerqueiralima.schema.utils.ReservedHeaders
 import com.github.diogocerqueiralima.ingestion.service.domain.model.DeviceData
 import com.github.diogocerqueiralima.ingestion.service.domain.ports.outbound.DeviceDataPublisher
 import org.apache.kafka.clients.producer.ProducerRecord
@@ -15,21 +15,11 @@ class DeviceDataPublisherImpl(
     private val kafkaTemplate: KafkaTemplate<Any, Any>
 ) : DeviceDataPublisher {
 
-    companion object {
-        private const val RAW_POSITIONS_TOPIC = "vehicle_tracker.raw_positions"
-        private const val EVENT_ID_HEADER = "eventId"
-    }
-
     override fun publish(data: DeviceData) {
 
-        // 1. Each kind of data has its own topic
-        val topic = when (data.type) {
-            DataType.POSITION -> RAW_POSITIONS_TOPIC
-        }
-
-        // 2. The value is the data object alone, so the event id goes in a header
-        val record = ProducerRecord<Any, Any>(topic, data.deviceId.toString(), data.payload)
-        record.headers().add(EVENT_ID_HEADER, data.eventId.toString().toByteArray())
+        // The value is the data object alone, so the event id goes in a header
+        val record = ProducerRecord<Any, Any>(data.type.topic, data.deviceId.toString(), data.payload)
+        record.headers().add(ReservedHeaders.EVENT_ID, data.eventId.toString().toByteArray())
 
         kafkaTemplate.sendAndWait(record)
     }

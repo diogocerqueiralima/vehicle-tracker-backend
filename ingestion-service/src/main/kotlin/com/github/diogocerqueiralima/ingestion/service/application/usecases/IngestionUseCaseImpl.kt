@@ -17,7 +17,7 @@ private val log = LoggerFactory.getLogger(IngestionUseCaseImpl::class.java)
  * The implementation of [IngestionUseCase].
  *
  * @property deviceDataPublisher where the data of the devices is published
- * @property rejectedDataPublisher where the messages that cannot be decoded are published
+ * @property rejectedDataPublisher where the messages that cannot be processed are published
  */
 @Service
 class IngestionUseCaseImpl(
@@ -35,7 +35,7 @@ class IngestionUseCaseImpl(
     }
 
     override fun reject(command: RejectMessageCommand) {
-        log.warn("Rejecting a {} message of device {} that cannot be decoded", command.type, command.deviceId)
+        log.warn("Rejecting a {} message of device {} that cannot be processed", command.type, command.deviceId)
 
         rejectedDataPublisher.publish(
             RejectedData(command.type, command.data, command.deviceId)

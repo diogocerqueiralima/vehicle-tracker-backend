@@ -4,7 +4,7 @@ import com.github.diogocerqueiralima.error.common.exceptions.OperationFailedExce
 import com.github.diogocerqueiralima.ingestion.service.domain.model.RejectedData
 
 /**
- * Outbound port that publishes the messages that cannot be decoded.
+ * Outbound port that publishes the messages that cannot be processed.
  */
 interface RejectedDataPublisher {
 

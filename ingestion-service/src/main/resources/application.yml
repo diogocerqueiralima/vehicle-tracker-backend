@@ -13,6 +13,7 @@ spring:
     keep-alive: true
 
 mqtt:
-  url: ${MQTT_URL}
+  url: ${MQTT_URL:}
   client-id: ${MQTT_CLIENT_ID:ingestion-service}
   certificate: ${MQTT_CERTIFICATE_PATH:}
+  session-expiry-seconds: ${MQTT_SESSION_EXPIRY_SECONDS:3600}

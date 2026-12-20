@@ -1,5 +1,6 @@
 package com.github.diogocerqueiralima.ingestion.service.domain.model
 
+import com.github.diogocerqueiralima.schema.model.DataType
 import java.util.UUID
 
 /**

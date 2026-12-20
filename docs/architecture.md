@@ -12,7 +12,7 @@ The backend is responsible for receiving, processing, and storing data from the 
 
 ## Dead-letter handling
 
-Every message the Ingestion Service cannot decode is published to `vehicle_tracker.dlq` with these fields:
+Every message the Ingestion Service cannot process is published to `vehicle_tracker.dlq` with these fields:
 
 - `type`: the message type, given by the MQTT topic it came from
 - `data`: the raw payload

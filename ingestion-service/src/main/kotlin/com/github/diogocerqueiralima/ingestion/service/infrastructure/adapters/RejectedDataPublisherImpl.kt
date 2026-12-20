@@ -1,12 +1,12 @@
 package com.github.diogocerqueiralima.ingestion.service.infrastructure.adapters
 
+import com.github.diogocerqueiralima.schema.utils.ReservedHeaders
+import com.github.diogocerqueiralima.schema.utils.ReservedTopics
 import com.github.diogocerqueiralima.ingestion.service.domain.model.RejectedData
 import com.github.diogocerqueiralima.ingestion.service.domain.ports.outbound.RejectedDataPublisher
 import org.apache.kafka.clients.producer.ProducerRecord
 import org.springframework.kafka.core.KafkaTemplate
 import org.springframework.stereotype.Component
-
-private const val DEAD_LETTER_TOPIC = "vehicle_tracker.dlq"
 
 /**
  * Publishes rejected data to the Kafka dead-letter topic.
@@ -17,14 +17,12 @@ class RejectedDataPublisherImpl(
     private val kafkaTemplate: KafkaTemplate<Any, Any>
 ) : RejectedDataPublisher {
 
-    companion object {
-        private const val TYPE_HEADER = "type"
-    }
-
     override fun publish(rejectedData: RejectedData) {
-        val record = ProducerRecord<Any, Any>(DEAD_LETTER_TOPIC, rejectedData.deviceId.toString(), rejectedData.data)
+        val record = ProducerRecord<Any, Any>(
+            ReservedTopics.DEAD_LETTER, rejectedData.deviceId.toString(), rejectedData.data
+        )
 
-        record.headers().add(TYPE_HEADER, rejectedData.type.name.toByteArray())
+        record.headers().add(ReservedHeaders.TYPE, rejectedData.type.name.toByteArray())
 
         kafkaTemplate.sendAndWait(record)
     }
