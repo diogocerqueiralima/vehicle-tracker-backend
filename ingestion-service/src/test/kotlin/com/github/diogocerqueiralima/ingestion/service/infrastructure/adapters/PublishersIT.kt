@@ -88,6 +88,7 @@ class PublishersIT {
 
     private fun application(bootstrapServers: String, vararg args: String) =
         runApplication<IngestionServiceApplication>(
+            "--server.port=0",
             "--spring.kafka.bootstrap-servers=$bootstrapServers",
             "--mqtt.url=tcp://${broker.host}:${broker.getMappedPort(1883)}",
             *args
