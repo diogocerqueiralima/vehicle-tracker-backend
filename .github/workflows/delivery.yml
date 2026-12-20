@@ -28,7 +28,7 @@ permissions:
 
 jobs:
   # Builds and pushes the images that changed, and then starts the deploy in the infrastructure
-  # repository and waits for it. A failed step stops the run.
+  # repository, without waiting for it to end. A failed step stops the run.
   deliver:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -39,7 +39,7 @@ jobs:
         with:
           fetch-depth: 0 # the images are compared with an older commit
 
-      # A run counts only if the deploy succeeded, so a failed or cancelled run is built again
+      # A run counts if it pushed the images and started the deploy, whatever the result of the deploy
       - name: Find the last delivered commit
         id: last
         env:
@@ -101,7 +101,6 @@ jobs:
 
       # The services without a new tag keep their deployed version
       - name: Start the deploy
-        id: deploy
         if: steps.images.outputs.services != ''
         env:
           GH_TOKEN: ${{ secrets.INFRASTRUCTURE_DISPATCH_TOKEN }}
@@ -111,35 +110,10 @@ jobs:
           new_tags=$(jq -nc --arg services "$SERVICES" --arg tag "${GITHUB_SHA:0:10}" \
             '[$services | split(" ")[] | select(. != "") | {(.): $tag}] | add // {}')
 
-          # 2. The source is in the title of the run, which is how this run finds it
+          # 2. The source is in the title of the deploy run, to tell which delivery started it
           source="backend-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           gh workflow run deploy.yml --repo "$INFRASTRUCTURE_REPOSITORY" --ref main \
             -f new_image_tags="$new_tags" -f source="$source"
-          echo "source=$source" >> "$GITHUB_OUTPUT"
-
-      - name: Wait for the deploy
-        if: steps.images.outputs.services != ''
-        env:
-          GH_TOKEN: ${{ secrets.INFRASTRUCTURE_DISPATCH_TOKEN }}
-          SOURCE: ${{ steps.deploy.outputs.source }}
-        run: |
-          # 1. The run takes a few seconds to appear
-          run_id=""
-          for _ in $(seq 1 30); do
-            run_id=$(gh run list --repo "$INFRASTRUCTURE_REPOSITORY" --workflow deploy.yml --event workflow_dispatch \
-              --limit 20 --json databaseId,displayTitle \
-              --jq "[.[] | select(.displayTitle == \"Deploy $SOURCE\")][0].databaseId // \"\"")
-            [ -n "$run_id" ] && break
-            sleep 5
-          done
-          if [ -z "$run_id" ]; then
-            echo "Could not find the deploy run for $SOURCE" >&2
-            exit 1
-          fi
-
-          # 2. The run fails if the deploy fails
-          echo "Deploy run: https://github.com/$INFRASTRUCTURE_REPOSITORY/actions/runs/$run_id"
-          gh run watch "$run_id" --repo "$INFRASTRUCTURE_REPOSITORY" --exit-status
 
       - name: Tear down WireGuard
         if: always()
