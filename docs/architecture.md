@@ -14,17 +14,19 @@ The backend is responsible for receiving, processing, and storing data from the 
 
 Every message the Ingestion Service cannot decode is published to `vehicle_tracker.dlq` with these fields:
 
-- `type`: the message type, if it can be determined
+- `type`: the message type, given by the MQTT topic it came from
 - `data`: the raw payload
 - `deviceId`: the device the message came from
-- `timestamp`: when the message was received
+
+The value of the Kafka message is `data`, exactly as received, and its key is the `deviceId`. `type` is sent in a header. The timestamp of the Kafka record tells when the message was rejected.
 
 ## Device data pattern
 
 This pattern applies to all data published by a device:
 
 - The Kafka key of every event is the `deviceId`. Kafka keeps the order of events within a partition, and events with the same key always go to the same partition. Keying by `deviceId` therefore keeps each device's events in the order they were produced.
-- The `eventId` (UUIDv7) is sent in a Kafka header. It correlates all the messages of the same event across the different topics.
+- A device publishes a `DeviceReport`: the `timestamp` of the report and one data object, such as `Position`. The Kafka value is the data object alone.
+- The `eventId` (UUIDv7) is sent in a Kafka header. Its time is the `timestamp` of the report, so the value does not repeat it. It correlates all the messages of the same event across the different topics.
 
 ## Position Data Handling
 
@@ -32,7 +34,8 @@ For the position data format, see [position-data.md](https://github.com/diogocer
 
 The devices report their position data in a Protobuf format over MQTT with mTLS for secure communication.
 The backend receives this data through the Ingestion Service and publishes it to the Position Processor through Kafka.
-The Position Processor processes the position data and publishes it to the Position Inserter, which inserts the processed data into the database.
+The Ingestion Service forwards the data object as it receives it, without checking its values.
+The Position Processor validates and processes the position data and publishes it to the Position Inserter, which inserts the processed data into the database.
 
 ```mermaid
 flowchart LR

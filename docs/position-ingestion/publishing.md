@@ -14,7 +14,7 @@ The simulated device publishes its position to:
 
 ## Data format
 
-Reports are serialized in Protocol Buffers, as on a real device. The attributes are the ones in [Position Data](https://github.com/diogocerqueiralima/vehicle-tracker-firmware/blob/main/docs/data/position-data.md): `latitude`, `longitude`, `altitude`, `speed` (knots), `heading`, `satellite_count`, `hdop`, `vdop`, `pdop`, `fix_type` and `timestamp`. The values follow the NMEA fields in [NMEA Sentences](https://github.com/diogocerqueiralima/vehicle-tracker-firmware/blob/main/docs/nmea/sentences.md).
+Reports are serialized in Protocol Buffers, as on a real device. Each message is a `DeviceReport`, which holds the metadata and one data object, here a `Position`. The attributes are the ones in [Position Data](https://github.com/diogocerqueiralima/vehicle-tracker-firmware/blob/main/docs/data/position-data.md): `latitude`, `longitude`, `altitude`, `speed` (knots), `heading`, `satellite_count`, `hdop`, `vdop`, `pdop` and `fix_type`. The values follow the NMEA fields in [NMEA Sentences](https://github.com/diogocerqueiralima/vehicle-tracker-firmware/blob/main/docs/nmea/sentences.md).
 
 ## Metadata
 

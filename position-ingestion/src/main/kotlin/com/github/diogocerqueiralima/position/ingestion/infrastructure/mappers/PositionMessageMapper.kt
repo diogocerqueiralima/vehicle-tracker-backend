@@ -3,11 +3,12 @@ package com.github.diogocerqueiralima.position.ingestion.infrastructure.mappers
 import com.github.diogocerqueiralima.position.ingestion.domain.model.FixType
 import com.github.diogocerqueiralima.position.ingestion.domain.model.Position
 import java.time.Instant
+import com.github.diogocerqueiralima.schema.proto.DeviceReport as DeviceReportMessage
 import com.github.diogocerqueiralima.schema.proto.FixType as FixTypeMessage
 import com.github.diogocerqueiralima.schema.proto.Position as PositionMessage
 
 /**
- * This object is responsible for mapping a position to the protobuf message a device publishes.
+ * This object is responsible for mapping a position to the protobuf report a device publishes.
  */
 object PositionMessageMapper {
 
@@ -16,11 +17,19 @@ object PositionMessageMapper {
      *
      * @param position the position
      * @param timestamp the time of the position
-     * @return the protobuf message
+     * @return the report with the position and its metadata
      */
-    fun toMessage(position: Position, timestamp: Instant): PositionMessage =
-        PositionMessage.newBuilder()
+    fun toMessage(position: Position, timestamp: Instant): DeviceReportMessage =
+        DeviceReportMessage.newBuilder()
             .setTimestamp(timestamp.toEpochMilli())
+            .setPosition(toPositionMessage(position))
+            .build()
+
+    /**
+     * Converts a [Position] to its protobuf message.
+     */
+    private fun toPositionMessage(position: Position): PositionMessage =
+        PositionMessage.newBuilder()
             .setLatitude(position.latitude)
             .setLongitude(position.longitude)
             .setAltitude(position.altitude.toFloat())
