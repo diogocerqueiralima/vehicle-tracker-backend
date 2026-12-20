@@ -53,6 +53,7 @@ class DeviceReportHandlerIT {
             .buildBlocking()
 
         runApplication<IngestionServiceApplication>(
+            "--server.port=0",
             "--mqtt.url=tcp://${broker.host}:${broker.getMappedPort(MQTT_PORT)}",
             "--spring.kafka.bootstrap-servers=${kafka.bootstrapServers}"
         ).use {

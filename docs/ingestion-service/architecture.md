@@ -25,6 +25,12 @@ flowchart LR
 
 The MQTT handler acknowledges a message only after it is published to Kafka, as data or as rejected data. A message that fails to be decoded or ingested goes to `vehicle_tracker.dlq`, except when publishing fails (to either topic). In that case the handler logs the error and leaves the message unacknowledged, so the broker keeps it. The service does not retry it: the broker redelivers it when the service reconnects, if the session has not expired (1 hour by default).
 
+## Health
+
+The service has a web server only for `GET /actuator/health`, on port 8080, which Kubernetes uses to probe it. It needs no authentication, and it is the only actuator endpoint exposed. It answers `200` with `{"status":"UP"}`, or `503` if a health indicator fails.
+
+It uses the default indicators of Spring Boot Actuator, none of which checks MQTT or Kafka. The web server starts after the service connects to the MQTT broker, so the endpoint does not answer before that. Once started, the service stays `UP` if it loses the connection to the broker or cannot reach Kafka.
+
 ## Layers
 
 The service follows a hexagonal architecture. The code is in `ingestion-service/`.

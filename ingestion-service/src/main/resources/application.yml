@@ -8,9 +8,13 @@ spring:
       value-serializer: org.apache.kafka.common.serialization.ByteArraySerializer
       # A message counts as published only once every in-sync replica has it
       acks: all
-  main:
-    # The service has no web server, so it has to be told to keep running
-    keep-alive: true
+
+# The web server only serves the health endpoint that Kubernetes probes, on the default port 8080
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
 
 mqtt:
   url: ${MQTT_URL:}

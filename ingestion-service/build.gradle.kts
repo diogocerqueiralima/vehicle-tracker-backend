@@ -17,6 +17,8 @@ dependencies {
     implementation(project(":error-common"))
     implementation(libs.spring.boot.starter)
     implementation(libs.spring.boot.starter.validation)
+    implementation(libs.spring.boot.starter.web)
+    implementation(libs.spring.boot.starter.actuator)
     implementation(libs.kotlin.reflect)
     implementation(libs.spring.integration.mqtt.client)
     implementation(libs.spring.boot.starter.kafka)
