@@ -84,14 +84,14 @@ class SecurityConfig {
     }
 
     /**
-     * Maps the roles of the `tracker` client in the `resource_access` claim to `ROLE_*` authorities.
+     * Maps the roles of the `vehicle-tracker` client in the `resource_access` claim to `ROLE_*` authorities.
      */
     internal class KeycloakRealmRoleConverter : Converter<Jwt, Collection<GrantedAuthority>> {
 
         override fun convert(jwt: Jwt): Collection<GrantedAuthority> {
 
-            // 1. Read the roles of the "tracker" client from the resource_access claim
-            val resource = jwt.getClaim<Map<*, *>>("resource_access")?.get("tracker") as? Map<*, *>
+            // 1. Read the roles of the "vehicle-tracker" client from the resource_access claim
+            val resource = jwt.getClaim<Map<*, *>>("resource_access")?.get("vehicle-tracker") as? Map<*, *>
             val roles = resource?.get("roles") as? Collection<*> ?: emptyList<Any>()
 
             // 2. Keep only string roles and prefix them as Spring Security authorities
