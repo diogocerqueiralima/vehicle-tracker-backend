@@ -14,10 +14,10 @@ class SecurityConfigTest {
         Jwt.withTokenValue("t").header("alg", "none").subject("user-1").claims { it.putAll(claims) }.build()
 
     @Test
-    @DisplayName("Should map tracker client roles to upper-case ROLE_ authorities")
-    fun `should map tracker roles`() {
+    @DisplayName("Should map vehicle-tracker client roles to upper-case ROLE_ authorities")
+    fun `should map vehicle-tracker roles`() {
         val result = converter.convert(
-            jwt(mapOf("resource_access" to mapOf("tracker" to mapOf("roles" to listOf("admin", "User")))))
+            jwt(mapOf("resource_access" to mapOf("vehicle-tracker" to mapOf("roles" to listOf("admin", "User")))))
         )
 
         assertEquals(listOf("ROLE_ADMIN", "ROLE_USER"), result.map { it.authority })
@@ -43,7 +43,7 @@ class SecurityConfigTest {
     @DisplayName("Should skip non-string roles")
     fun `should skip non string roles`() {
         val result = converter.convert(
-            jwt(mapOf("resource_access" to mapOf("tracker" to mapOf("roles" to listOf("admin", 1, null)))))
+            jwt(mapOf("resource_access" to mapOf("vehicle-tracker" to mapOf("roles" to listOf("admin", 1, null)))))
         )
 
         assertEquals(listOf("ROLE_ADMIN"), result.map { it.authority })
@@ -53,7 +53,7 @@ class SecurityConfigTest {
     @DisplayName("Should return no authorities when roles is not a collection")
     fun `should handle malformed roles`() {
         val result = converter.convert(
-            jwt(mapOf("resource_access" to mapOf("tracker" to mapOf("roles" to "admin"))))
+            jwt(mapOf("resource_access" to mapOf("vehicle-tracker" to mapOf("roles" to "admin"))))
         )
 
         assertTrue(result.isEmpty())
