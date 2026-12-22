@@ -63,8 +63,12 @@ The paths given in these variables are relative to the `compose` directory. The 
 `ssl://tracker.homelab:8883`, set `MQTT_URL` to use another one.
 
 ```
-docker compose -f compose/compose.yml --profile replay up --build position-ingestion
+docker compose -f compose/compose.yml --profile replay up position-ingestion
 ```
+
+The image is `registry.homelab/vehicle-tracker/position-ingestion`, which the delivery workflow builds and
+pushes. Pulling it needs the VPN, the CA of the registry and `docker login registry.homelab`. The `latest`
+tag is used unless `POSITION_INGESTION_TAG` names another one.
 
 The route follows the roads of [OpenStreetMap](https://www.openstreetmap.org/copyright), computed with OSRM. The speed
 is the average of each road segment, and the altitude, satellite count and precision values are made up.

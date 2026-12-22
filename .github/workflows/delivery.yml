@@ -56,7 +56,7 @@ jobs:
           LAST_DELIVERED_SHA: ${{ steps.last.outputs.sha }}
           REBUILD_ALL: ${{ inputs.rebuild_all }}
         run: |
-          services=$(bash .github/scripts/changed-images.sh asset-service api-gateway identity-service ingestion-service)
+          services=$(bash .github/scripts/changed-images.sh asset-service api-gateway identity-service ingestion-service position-ingestion)
           echo "Images to build: ${services:-none}"
           echo "services=$services" >> "$GITHUB_OUTPUT"
 
