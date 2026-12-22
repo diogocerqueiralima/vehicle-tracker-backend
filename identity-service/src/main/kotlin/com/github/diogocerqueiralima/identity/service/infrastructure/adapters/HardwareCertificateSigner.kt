@@ -17,6 +17,7 @@ import org.bouncycastle.asn1.x509.KeyUsage
 import org.bouncycastle.asn1.x509.SubjectKeyIdentifier
 import org.bouncycastle.cert.CertIOException
 import org.bouncycastle.cert.X509CertificateHolder
+import org.bouncycastle.cert.jcajce.JcaX509ExtensionUtils
 import org.bouncycastle.cert.jcajce.JcaX509v3CertificateBuilder
 import org.bouncycastle.openssl.jcajce.JcaPEMWriter
 import org.bouncycastle.operator.OperatorCreationException
@@ -27,13 +28,23 @@ import java.io.IOException
 import java.io.StringWriter
 import java.math.BigInteger
 import java.security.KeyPair
+import java.security.cert.X509Certificate
 import java.time.Instant
 import java.util.Date
 
 private val log = LoggerFactory.getLogger(HardwareCertificateSigner::class.java)
 
+/**
+ * Signs certificates as the Certificate Authority.
+ *
+ * @property keyPair the key pair of the CA, whose private key stays in the TPM
+ * @property caCertificate the certificate of the CA, which the issued certificates point back to
+ */
 @Component
-class HardwareCertificateSigner(private val keyPair: KeyPair) : CertificateSigner {
+class HardwareCertificateSigner(
+    private val keyPair: KeyPair,
+    private val caCertificate: X509Certificate
+) : CertificateSigner {
 
     /**
      * {@inheritDoc}
@@ -41,7 +52,7 @@ class HardwareCertificateSigner(private val keyPair: KeyPair) : CertificateSigne
      * This method uses the CA's private key stored in a trusted module platform (TPM) to sign the certificate.
      */
     override fun sign(
-        csr: CertificateSigningRequest, issuer: String, serialNumber: BigInteger,
+        csr: CertificateSigningRequest, serialNumber: BigInteger,
         notBefore: Instant, notAfter: Instant
     ): String {
 
@@ -49,12 +60,13 @@ class HardwareCertificateSigner(private val keyPair: KeyPair) : CertificateSigne
 
             // 1. Extract the public key and subject information from the certificate signing request
             val privateKey = keyPair.private
-            val publicKey = keyPair.public
             val subject = csr.subject
+            val extensionUtils = JcaX509ExtensionUtils()
 
             // 2. Build the X.509 certificate
+            // 2.1 The issuer is the encoded subject of the CA certificate, as verifiers compare both names
             val certBuilder = JcaX509v3CertificateBuilder(
-                X500Name(issuer),
+                X500Name.getInstance(caCertificate.subjectX500Principal.encoded),
                 serialNumber,
                 Date.from(notBefore),
                 Date.from(notAfter),
@@ -81,11 +93,11 @@ class HardwareCertificateSigner(private val keyPair: KeyPair) : CertificateSigne
             certBuilder.addExtension(
                 Extension.subjectKeyIdentifier,
                 false,
-                SubjectKeyIdentifier(csr.publicKey.encoded)
+                extensionUtils.createSubjectKeyIdentifier(csr.publicKey)
             )
 
             certBuilder.addExtension(
-                Extension.authorityKeyIdentifier, false, AuthorityKeyIdentifier(publicKey.encoded)
+                Extension.authorityKeyIdentifier, false, authorityKeyIdentifier(extensionUtils)
             )
 
             // 3.4 CRL Distribution Points: Add a placeholder CRL distribution point
@@ -134,6 +146,25 @@ class HardwareCertificateSigner(private val keyPair: KeyPair) : CertificateSigne
 
         }
 
+    }
+
+    /**
+     * Builds the identifier of the CA key. Verifiers look for a CA whose Subject Key Identifier is this value,
+     * so it is copied from the CA certificate, or computed from its public key if it does not have one.
+     *
+     * @param extensionUtils the factory of the key identifiers
+     * @return the Authority Key Identifier of the issued certificates
+     */
+    private fun authorityKeyIdentifier(extensionUtils: JcaX509ExtensionUtils): AuthorityKeyIdentifier {
+
+        val extension = caCertificate.getExtensionValue(Extension.subjectKeyIdentifier.id)
+            ?: return extensionUtils.createAuthorityKeyIdentifier(caCertificate.publicKey)
+
+        val subjectKeyIdentifier = SubjectKeyIdentifier.getInstance(
+            JcaX509ExtensionUtils.parseExtensionValue(extension)
+        )
+
+        return AuthorityKeyIdentifier(subjectKeyIdentifier.keyIdentifier)
     }
 
     /**

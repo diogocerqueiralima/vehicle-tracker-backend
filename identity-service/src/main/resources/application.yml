@@ -26,7 +26,6 @@ keystore:
     alias: ${CERTIFICATE_ALIAS}
 
 ca:
-  issuer: "CN=Vehicle Tracker CA, O=MyTracker, C=PT"
   validity:
     days: 30
 

@@ -11,6 +11,7 @@ import java.security.KeyStore
 import java.security.KeyStoreException
 import java.security.PrivateKey
 import java.security.Security
+import java.security.cert.X509Certificate
 
 private val log = LoggerFactory.getLogger(KeyStoreConfig::class.java)
 
@@ -43,20 +44,26 @@ class KeyStoreConfig(
         return keyStore
     }
 
+    /**
+     * The certificate of the Certificate Authority, stored in the token.
+     */
     @Bean
-    fun keyPair(keyStore: KeyStore): KeyPair {
+    fun caCertificate(keyStore: KeyStore): X509Certificate =
+        keyStore.getCertificate(certificateAlias) as? X509Certificate
+            ?: throw KeyStoreException("X.509 certificate with alias $certificateAlias not found")
+
+    @Bean
+    fun keyPair(keyStore: KeyStore, caCertificate: X509Certificate): KeyPair {
 
         val privateKey = keyStore.getKey(keyAlias, keyPassword.toCharArray()) as? PrivateKey
             ?: throw KeyStoreException("The key retrieved is not a private key")
 
         log.info("Private key algorithm: {}", privateKey.algorithm)
 
-        val certificate = keyStore.getCertificate(certificateAlias)
-            ?: throw KeyStoreException("Certificate with alias $certificateAlias not found")
-        val publicKey = certificate.publicKey
+        val publicKey = caCertificate.publicKey
 
         log.info("Public key algorithm: {}", publicKey.algorithm)
-        log.info("Certificate type: {}", certificate.type)
+        log.info("CA subject: {}", caCertificate.subjectX500Principal)
 
         return KeyPair(publicKey, privateKey)
     }
