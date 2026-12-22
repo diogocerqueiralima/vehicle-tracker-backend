@@ -5,6 +5,5 @@ import org.springframework.context.annotation.Configuration
 
 @Configuration
 class CertificateAuthorityConfig(
-    @Value("\${ca.issuer}") val issuer: String,
     @Value("\${ca.validity.days}") val validityDays: Int
 )
