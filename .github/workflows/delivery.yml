@@ -56,7 +56,7 @@ jobs:
           LAST_DELIVERED_SHA: ${{ steps.last.outputs.sha }}
           REBUILD_ALL: ${{ inputs.rebuild_all }}
         run: |
-          services=$(bash .github/scripts/changed-images.sh asset-service api-gateway identity-service ingestion-service)
+          services=$(bash .github/scripts/changed-images.sh asset-service api-gateway identity-service ingestion-service position-ingestion)
           echo "Images to build: ${services:-none}"
           echo "services=$services" >> "$GITHUB_OUTPUT"
 
@@ -106,9 +106,14 @@ jobs:
           GH_TOKEN: ${{ secrets.INFRASTRUCTURE_DISPATCH_TOKEN }}
           SERVICES: ${{ steps.images.outputs.services }}
         run: |
-          # 1. The image tag is the first 10 characters of the commit that built it
+          # 1. The image tag is the first 10 characters of the commit that built it. position-ingestion is a
+          #    device simulator: its image is pushed, but never deployed
           new_tags=$(jq -nc --arg services "$SERVICES" --arg tag "${GITHUB_SHA:0:10}" \
-            '[$services | split(" ")[] | select(. != "") | {(.): $tag}] | add // {}')
+            '[$services | split(" ")[] | select(. != "" and . != "position-ingestion") | {(.): $tag}] | add // {}')
+          if [ "$new_tags" = "{}" ]; then
+            echo "Nothing to deploy"
+            exit 0
+          fi
 
           # 2. The source is in the title of the deploy run, to tell which delivery started it
           source="backend-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"

@@ -17,6 +17,30 @@ services:
     networks:
       - network
 
+  # Simulated device that drives from Lisboa to Castelo Branco, publishing over MQTT with mTLS.
+  # It is not started by "compose up" alone, see docs/position-ingestion/overview.md.
+  position-ingestion:
+    image: registry.homelab/vehicle-tracker/position-ingestion:${POSITION_INGESTION_TAG:-latest}
+    container_name: tracker_position_ingestion
+    profiles:
+      - replay
+    environment:
+      MQTT_URL: ${MQTT_URL:-ssl://tracker.homelab:8883}
+      MQTT_CERTIFICATE_PATH: /tmp/device.p12
+      INGESTION_MODE: replay
+      INGESTION_REPLAY_FILE: /routes/lisboa-castelo-branco.json
+      INGESTION_REPORT_INTERVAL_SECONDS: ${INGESTION_REPORT_INTERVAL_SECONDS:-10}
+      INGESTION_LOOP: ${INGESTION_LOOP:-false}
+    command: ["sh", "/position-ingestion.sh"]
+    volumes:
+      - ./position-ingestion.sh:/position-ingestion.sh:ro
+      - ./routes:/routes:ro
+      - ${DEVICE_CERTIFICATE:-./certs/device-test.pem}:/certs/device.pem:ro
+      - ${DEVICE_KEY:-./certs/device-test.key}:/certs/device.key:ro
+      - ${BROKER_CA:-./certs/homelab.crt}:/certs/broker-ca.crt:ro
+    networks:
+      - network
+
 networks:
   network:
     driver: bridge
