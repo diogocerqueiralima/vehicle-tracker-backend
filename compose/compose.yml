@@ -38,9 +38,9 @@ services:
     volumes:
       - ./position-ingestion.sh:/position-ingestion.sh:ro
       - ./routes:/routes:ro
-      - ${DEVICE_CERTIFICATE:-../certs/device-test.pem}:/certs/device.pem:ro
-      - ${DEVICE_KEY:-../certs/device-test.key}:/certs/device.key:ro
-      - ${BROKER_CA:-../certs/homelab.crt}:/certs/broker-ca.crt:ro
+      - ${DEVICE_CERTIFICATE:-./certs/device-test.pem}:/certs/device.pem:ro
+      - ${DEVICE_KEY:-./certs/device-test.key}:/certs/device.key:ro
+      - ${BROKER_CA:-./certs/homelab.crt}:/certs/broker-ca.crt:ro
     networks:
       - network
 

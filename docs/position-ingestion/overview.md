@@ -55,9 +55,9 @@ It reads three files, which are not in the repository:
 
 | Variable | File | Default |
 |---|---|---|
-| `DEVICE_CERTIFICATE` | Certificate of the device. Its CN is the id of the device. | `certs/device-test.pem` |
-| `DEVICE_KEY` | Private key of the certificate. | `certs/device-test.key` |
-| `BROKER_CA` | CA that signed the certificate of the broker, in PEM. | `certs/homelab.crt` |
+| `DEVICE_CERTIFICATE` | Certificate of the device. Its CN is the id of the device. | `compose/certs/device-test.pem` |
+| `DEVICE_KEY` | Private key of the certificate. | `compose/certs/device-test.key` |
+| `BROKER_CA` | CA that signed the certificate of the broker, in PEM. | `compose/certs/homelab.crt` |
 
 The paths given in these variables are relative to the `compose` directory. The default broker is
 `ssl://tracker.homelab:8883`, set `MQTT_URL` to use another one.
