@@ -62,12 +62,15 @@ It reads three files, which are not in the repository:
 The paths given in these variables are relative to the `compose` directory. The default broker is
 `ssl://tracker.homelab:8883`, set `MQTT_URL` to use another one.
 
+The command needs `podman-compose` 1.6.0 or newer. Version 1.3.0, the one Debian 13 packages, does not find the file
+given to `-f` and does not expand the defaults of the variables. `pipx install podman-compose` installs a newer one.
+
 ```
-docker compose -f compose/compose.yml --profile replay up position-ingestion
+podman-compose -f compose/compose.yml --profile replay up position-ingestion
 ```
 
 The image is `registry.homelab/vehicle-tracker/position-ingestion`, which the delivery workflow builds and
-pushes. Pulling it needs the VPN, the CA of the registry and `docker login registry.homelab`. The `latest`
+pushes. Pulling it needs the VPN, the CA of the registry and `podman login registry.homelab`. The `latest`
 tag is used unless `POSITION_INGESTION_TAG` names another one.
 
 The route follows the roads of [OpenStreetMap](https://www.openstreetmap.org/copyright), computed with OSRM. The speed
