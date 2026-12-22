@@ -44,3 +44,27 @@ A relative path is resolved from the module directory, `position-ingestion/`.
 The module runs until it is stopped, or until a route finishes when it is configured to stop at the end.
 
 The module has no container image and is not in the build matrix of `.github/workflows/build-backend.yml`, so it is not part of a deployment. Its tests run with the other backend tests.
+
+## Run a simulated trip with Compose
+
+The `position-ingestion` service of [compose.yml](../../compose/compose.yml) replays
+[a route from Lisboa to Castelo Branco](../../compose/routes/lisboa-castelo-branco.json) over MQTT with mTLS. It has one
+position every 10 seconds of driving, so with the default interval the trip of 224 km takes about two and a half hours.
+
+It reads three files, which are not in the repository:
+
+| Variable | File | Default |
+|---|---|---|
+| `DEVICE_CERTIFICATE` | Certificate of the device. Its CN is the id of the device. | `certs/device-test.pem` |
+| `DEVICE_KEY` | Private key of the certificate. | `certs/device-test.key` |
+| `BROKER_CA` | CA that signed the certificate of the broker, in PEM. | `certs/homelab.crt` |
+
+The paths given in these variables are relative to the `compose` directory. The default broker is
+`ssl://tracker.homelab:8883`, set `MQTT_URL` to use another one.
+
+```
+docker compose -f compose/compose.yml --profile replay up --build position-ingestion
+```
+
+The route follows the roads of [OpenStreetMap](https://www.openstreetmap.org/copyright), computed with OSRM. The speed
+is the average of each road segment, and the altitude, satellite count and precision values are made up.

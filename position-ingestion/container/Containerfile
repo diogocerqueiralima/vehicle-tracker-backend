@@ -1,0 +1,19 @@
+FROM docker.io/library/eclipse-temurin:21-jdk
+
+WORKDIR /app
+
+COPY gradle /app/gradle
+COPY settings.gradle.kts /app/settings.gradle.kts
+COPY gradlew /app/gradlew
+COPY position-ingestion /app/position-ingestion
+COPY schema /app/schema
+COPY error-common /app/error-common
+
+RUN mkdir -p identity-service asset-service api-gateway api-common ingestion-service
+
+RUN ./gradlew :position-ingestion:bootJar --no-daemon
+
+RUN cp /app/position-ingestion/build/libs/position-ingestion-1.0.0.jar /app/app.jar
+RUN rm -rf position-ingestion schema error-common gradle gradlew settings.gradle.kts
+
+CMD ["java", "-jar", "/app/app.jar"]
