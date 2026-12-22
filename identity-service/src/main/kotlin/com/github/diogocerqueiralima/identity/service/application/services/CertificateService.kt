@@ -68,7 +68,6 @@ class CertificateService(
         // 6. Sign certificate
         val certificateData = certificateSigner.sign(
             certificateSigningRequest,
-            certificateAuthorityConfig.issuer,
             serialNumber,
             notBefore,
             notAfter
