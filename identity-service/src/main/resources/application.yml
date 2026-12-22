@@ -30,6 +30,13 @@ ca:
   validity:
     days: 30
 
+# Only health is exposed, for the Kubernetes probes
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
 server:
   servlet:
     context-path: /identity
