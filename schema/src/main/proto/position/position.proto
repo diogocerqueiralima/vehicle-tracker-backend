@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package com.github.diogocerqueiralima.schema.proto;
 
+import "position/fix_type.proto";
+
 option java_multiple_files = true;
 
 // The position data a device reports, as described in vehicle-tracker-firmware docs/data/position-data.md
@@ -18,10 +20,4 @@ message Position {
   float pdop = 9;
   FixType fix_type = 10;
 
-}
-
-enum FixType {
-  NO_FIX = 0;
-  FIX_2D = 1;
-  FIX_3D = 2;
 }

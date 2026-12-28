@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package com.github.diogocerqueiralima.schema.proto;
 
-import "position.proto";
+import "position/position.proto";
 
 option java_multiple_files = true;
 

@@ -14,10 +14,14 @@ repositories {
 
 dependencies {
 
-    implementation(libs.grpc.stub)
-    implementation(libs.grpc.protobuf)
     api(libs.protobuf.kotlin)
+    compileOnly(libs.grpc.stub)
+    compileOnly(libs.grpc.protobuf)
+    compileOnly(platform(libs.spring.boot.dependencies))
+    compileOnly(libs.kafka.clients)
 
+    testImplementation(platform(libs.spring.boot.dependencies))
+    testImplementation(libs.kafka.clients)
     testImplementation(platform("org.junit:junit-bom:5.10.0"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")

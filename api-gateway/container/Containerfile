@@ -9,7 +9,7 @@ COPY api-gateway /app/api-gateway
 COPY api-common /app/api-common
 COPY error-common /app/error-common
 
-RUN mkdir -p schema identity-service asset-service position-ingestion ingestion-service
+RUN mkdir -p schema identity-service asset-service position-ingestion ingestion-service processor/common processor/position-processor
 
 RUN ./gradlew :api-gateway:bootJar --no-daemon
 

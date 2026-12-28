@@ -2,6 +2,7 @@ package com.github.diogocerqueiralima.ingestion.service.infrastructure.adapters
 
 import com.github.diogocerqueiralima.error.common.exceptions.OperationFailedException
 import com.github.diogocerqueiralima.ingestion.service.IngestionServiceApplication
+import com.github.diogocerqueiralima.schema.utils.ReservedTopics
 import com.github.diogocerqueiralima.schema.model.DataType
 import com.github.diogocerqueiralima.ingestion.service.domain.model.DeviceData
 import com.github.diogocerqueiralima.ingestion.service.domain.model.RejectedData
@@ -56,7 +57,7 @@ class PublishersIT {
                 .publish(DeviceData(eventId, deviceId, DataType.POSITION, payload))
         }
 
-        val record = consume("vehicle_tracker.raw_positions")
+        val record = consume(ReservedTopics.RAW_POSITIONS_TOPIC)
         assertEquals(deviceId.toString(), record.key())
         assertContentEquals(payload, record.value())
         assertEquals(eventId.toString(), record.header("eventId"))
@@ -69,7 +70,7 @@ class PublishersIT {
                 .publish(RejectedData(DataType.POSITION, payload, deviceId))
         }
 
-        val record = consume("vehicle_tracker.dlq")
+        val record = consume(ReservedTopics.DEAD_LETTER)
         assertEquals(deviceId.toString(), record.key())
         assertContentEquals(payload, record.value())
         assertEquals("POSITION", record.header("type"))
