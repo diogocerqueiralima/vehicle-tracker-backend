@@ -70,7 +70,7 @@ In each project's `docs` folder you can find more detailed documentation about t
 - **Mobile**: Kotlin with Jetpack Compose for Android
 - **Database**: PostgreSQL with TimescaleDB and PostGIS extensions
 - **Messaging**: Kafka, Mosquitto (MQTT broker)
-- **Containerization**: Podman and Podman Compose (local and cloud deployment)
+- **Containerization**: Podman and Podman Compose for local development, k3s for cloud deployment
 
 ## Features
 - Real-time vehicle tracking
