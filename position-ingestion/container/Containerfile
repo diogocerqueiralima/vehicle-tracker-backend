@@ -9,7 +9,7 @@ COPY position-ingestion /app/position-ingestion
 COPY schema /app/schema
 COPY error-common /app/error-common
 
-RUN mkdir -p identity-service asset-service api-gateway api-common ingestion-service
+RUN mkdir -p identity-service asset-service api-gateway api-common ingestion-service processor/common processor/position-processor
 
 RUN ./gradlew :position-ingestion:bootJar --no-daemon
 

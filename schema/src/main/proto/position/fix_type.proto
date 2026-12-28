@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package com.github.diogocerqueiralima.schema.proto;
+
+option java_multiple_files = true;
+
+// The type of fix obtained from the satellite system
+enum FixType {
+  NO_FIX = 0;
+  FIX_2D = 1;
+  FIX_3D = 2;
+}

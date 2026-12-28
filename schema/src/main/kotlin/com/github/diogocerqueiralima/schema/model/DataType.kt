@@ -11,6 +11,6 @@ import com.github.diogocerqueiralima.schema.utils.ReservedTopics
  */
 enum class DataType(val topic: String, val dataCase: DeviceReport.DataCase) {
 
-    POSITION(ReservedTopics.RAW_POSITIONS, DeviceReport.DataCase.POSITION);
+    POSITION(ReservedTopics.RAW_POSITIONS_TOPIC, DeviceReport.DataCase.POSITION);
 
 }

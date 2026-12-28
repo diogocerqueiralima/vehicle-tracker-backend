@@ -53,14 +53,14 @@ The backend uses the following Kafka topics for position data processing.
 | Topic                               | Producer           | Consumer           | Description                                                                                                                                                             |
 |-------------------------------------|--------------------|--------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | /devices/{deviceId}/data/position   | Device             | Ingestion Service  | The device publishes its position data to this topic.                                                                                                                   |
-| vehicle_tracker.raw_positions       | Ingestion Service  | Position Processor | The Ingestion Service publishes the position data to this topic for processing.                                                                                         |
+| vehicle_tracker.positions.raw       | Ingestion Service  | Position Processor | The Ingestion Service publishes the position data to this topic for processing.                                                                                         |
 | vehicle_tracker.quality             | Position Processor | Position Inserter  | A 0 to 100 quality score per position.                                                                                                                                  |
-| vehicle_tracker.processed_positions | Position Processor | Position Inserter  | One event per position. Carries latitude and longitude (signed decimal degrees), speed, heading, and altitude when the fix has it (nullable, since 2D fixes have none). |
-| vehicle_tracker.trips               | Position Processor | Position Inserter  | Journey events for each trip.                                                                                                                                           |
+| vehicle_tracker.positions.processed | Position Processor | Position Inserter  | One event per position. Carries latitude and longitude (signed decimal degrees), speed, heading, and altitude when the fix has it (nullable, since 2D fixes have none). |
+| vehicle_tracker.trips               | Position Processor | Position Inserter  | Events for each trip.                                                                                                                                                   |
 
-#### vehicle_tracker.processed_positions
+#### vehicle_tracker.positions.processed
 
-One event per position. Published by the Position Processor.
+One `Point` per valid position. Published by the Position Processor.
 
 | Field | Type | Description |
 |---|---|---|
@@ -69,6 +69,7 @@ One event per position. Published by the Position Processor.
 | `altitude` | double, nullable | Altitude in metres. Null for 2D fixes. |
 | `speed` | double | Speed in m/s. |
 | `heading` | double | Course in degrees. |
+| `fix_type` | enum | `FIX_2D` or `FIX_3D`. |
 
 #### vehicle_tracker.quality
 
@@ -80,16 +81,16 @@ One event per position. Published by the Position Processor.
 
 #### vehicle_tracker.trips
 
-Journey events. Published by the Position Processor.
+Trip events. Published by the Position Processor.
 
 | Field | Type | Description |
 |---|---|---|
-| `journey_id` | UUIDv7 | Id of the journey. |
-| `start_event_id` | UUIDv7 | Event id of the first position of the journey. |
-| `end_event_id` | UUIDv7 | Event id of the last position of the journey. |
+| `trip_id` | UUIDv7 | Id of the trip. |
+| `start_event_id` | UUIDv7 | Event id of the first position of the trip. |
+| `end_event_id` | UUIDv7 | Event id of the last position of the trip. |
 | `status` | enum | `OPEN` or `CLOSED`. |
 
-Positions of a journey can be retrieved by their event ids, since UUIDv7 values are ordered by time.
+Positions of a trip can be retrieved by their event ids, since UUIDv7 values are ordered by time.
 
 ## Open points
 

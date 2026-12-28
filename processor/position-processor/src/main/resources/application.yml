@@ -1,0 +1,10 @@
+spring:
+  application:
+    name: position-processor
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    streams:
+      application-id: position-processor
+      properties:
+        # The Ingestion Service does not check the values, so a payload that cannot be read is logged and skipped
+        "[deserialization.exception.handler]": org.apache.kafka.streams.errors.LogAndContinueExceptionHandler

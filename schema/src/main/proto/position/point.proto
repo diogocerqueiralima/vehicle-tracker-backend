@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package com.github.diogocerqueiralima.schema.proto;
+
+import "position/fix_type.proto";
+
+option java_multiple_files = true;
+
+// A valid position of a device, as the Position Processor publishes it
+message Point {
+
+  double latitude = 1;          // Signed decimal degrees
+  double longitude = 2;         // Signed decimal degrees
+  optional double altitude = 3; // Metres above sea level, absent for a 2D fix
+  double speed = 4;             // m/s
+  double heading = 5;           // Degrees clockwise from north
+  FixType fix_type = 6;
+
+}

@@ -9,11 +9,28 @@ import java.util.UUID
  */
 object ReservedTopics {
 
-    /** Kafka topic of the positions reported by the devices, not yet processed. */
-    const val RAW_POSITIONS = "vehicle_tracker.raw_positions"
+    /**
+     * Prefixes for Kafka topics used in the vehicle tracker application.
+     */
+    const val TOPIC_PREFIX = "vehicle_tracker"
+
+    /**
+     * Prefixes for Kafka topics related to positions in the vehicle tracker application.
+     */
+    const val POSITIONS_TOPIC_PREFIX = "$TOPIC_PREFIX.positions"
+
+    /**
+     * Kafka topic for raw positions in the vehicle tracker application.
+     */
+    const val RAW_POSITIONS_TOPIC = "$POSITIONS_TOPIC_PREFIX.raw"
+
+    /**
+     * Kafka topic for processed positions in the vehicle tracker application.
+     */
+    const val PROCESSED_POSITIONS_TOPIC = "$POSITIONS_TOPIC_PREFIX.processed"
 
     /** Kafka topic of the messages that cannot be processed. */
-    const val DEAD_LETTER = "vehicle_tracker.dlq"
+    const val DEAD_LETTER = "$TOPIC_PREFIX.dlq"
 
     /** MQTT topic filter of the position reports of every device. */
     val DEVICE_POSITIONS_FILTER = deviceTopic("+", "position")

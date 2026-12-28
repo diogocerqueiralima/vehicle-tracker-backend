@@ -12,7 +12,7 @@ flowchart LR
     H -->|IngestDataCommand<br/>RejectMessageCommand| U[IngestionUseCase]
     U -->|DeviceData| P[DeviceDataPublisher]
     U -->|RejectedData| R[RejectedDataPublisher]
-    P --> K[(vehicle_tracker.raw_positions)]
+    P --> K[(vehicle_tracker.positions.raw)]
     R --> Q[(vehicle_tracker.dlq)]
 ```
 
@@ -58,7 +58,7 @@ Every message is keyed by the `deviceId`, which keeps the messages of a device i
 
 | Topic | Value | Headers |
 |---|---|---|
-| `vehicle_tracker.raw_positions` | Serialized `Position` | `eventId` |
+| `vehicle_tracker.positions.raw` | Serialized `Position` | `eventId` |
 | `vehicle_tracker.dlq` | Payload exactly as received | `type` |
 
 The headers are UTF-8 text. The timestamp of the Kafka record tells when a message was rejected.
