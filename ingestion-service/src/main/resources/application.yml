@@ -2,7 +2,7 @@ spring:
   application:
     name: ingestion-service
   kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.ByteArraySerializer
@@ -17,7 +17,7 @@ management:
         include: health
 
 mqtt:
-  url: ${MQTT_URL:}
-  client-id: ${MQTT_CLIENT_ID:ingestion-service}
-  certificate: ${MQTT_CERTIFICATE_PATH:}
-  session-expiry-seconds: ${MQTT_SESSION_EXPIRY_SECONDS:3600}
+  url: ${MQTT_URL}
+  client-id: ${MQTT_CLIENT_ID}
+  # MQTT_CERTIFICATE_PATH and MQTT_SESSION_EXPIRY_SECONDS bind to certificate-path (empty by default) and
+  # session-expiry-seconds (3600 by default) through relaxed binding

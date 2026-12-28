@@ -4,13 +4,13 @@ spring:
 
 mqtt:
   url: ${MQTT_URL}
-  client-id: ${MQTT_CLIENT_ID:}
-  topic: ${MQTT_TOPIC:}
-  certificate: ${MQTT_CERTIFICATE_PATH:}
+  client-id: ${MQTT_CLIENT_ID}
+  topic: ${MQTT_TOPIC}
+  # MQTT_CERTIFICATE_PATH binds to certificate-path through relaxed binding, and is required for ssl:// URLs
 
 ingestion:
   mode: ${INGESTION_MODE:replay}
-  report-interval: ${INGESTION_REPORT_INTERVAL_SECONDS:30}s
-  loop: ${INGESTION_LOOP:false}
+  report-interval: ${INGESTION_REPORT_INTERVAL_SECONDS}s
+  loop: ${INGESTION_LOOP}
   replay:
     file: ${INGESTION_REPLAY_FILE}

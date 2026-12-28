@@ -67,13 +67,13 @@ A publisher waits until all in-sync replicas have the message. If it cannot be s
 
 ## Configuration
 
-| Variable | Description | Default |
+| Variable | Description | Required |
 |---|---|---|
-| `KAFKA_BOOTSTRAP_SERVERS` | Addresses of the Kafka brokers. | `localhost:9092` |
-| `MQTT_URL` | Address of the MQTT broker. Required. | None |
-| `MQTT_CLIENT_ID` | MQTT client id of the service. | `ingestion-service` |
-| `MQTT_CERTIFICATE_PATH` | PKCS12 keystore used to connect to the broker. | Empty |
-| `MQTT_SESSION_EXPIRY_SECONDS` | How long the broker keeps messages while the service is disconnected. | `3600` |
+| `KAFKA_BOOTSTRAP_SERVERS` | Addresses of the Kafka brokers. | Yes |
+| `MQTT_URL` | Address of the MQTT broker, with a host and a port. | Yes |
+| `MQTT_CLIENT_ID` | Unique MQTT client id of the service. | Yes |
+| `MQTT_CERTIFICATE_PATH` | PKCS12 keystore used to connect to the broker. | Required for `ssl://` URLs |
+| `MQTT_SESSION_EXPIRY_SECONDS` | How long the broker keeps messages while the service is disconnected. Defaults to `3600`. | No |
 
 ## Adding a kind of data
 

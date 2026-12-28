@@ -87,8 +87,11 @@ class HardwareCertificateSignerTest {
         val csr = CertificateSigningRequest(CertificateSubject("device", "Test", "PT"), deviceKeys.public)
         val now = Instant.now()
 
-        val pem = HardwareCertificateSigner(KeyPair(ca.publicKey, caKeys.private), ca)
-            .sign(csr, BigInteger.TWO, now, now.plus(1, ChronoUnit.DAYS))
+        val pem = HardwareCertificateSigner(
+            KeyPair(ca.publicKey, caKeys.private),
+            ca,
+            "https://ca.example"
+        ).sign(csr, BigInteger.TWO, now, now.plus(1, ChronoUnit.DAYS))
 
         return CertificateFactory.getInstance("X.509")
             .generateCertificate(pem.byteInputStream()) as X509Certificate

@@ -2,6 +2,7 @@ package com.github.diogocerqueiralima.ingestion.service.infrastructure.adapters
 
 import com.github.diogocerqueiralima.error.common.exceptions.OperationFailedException
 import com.github.diogocerqueiralima.ingestion.service.IngestionServiceApplication
+import com.github.diogocerqueiralima.schema.utils.ReservedHeaders
 import com.github.diogocerqueiralima.schema.utils.ReservedTopics
 import com.github.diogocerqueiralima.schema.model.DataType
 import com.github.diogocerqueiralima.ingestion.service.domain.model.DeviceData
@@ -18,7 +19,6 @@ import org.testcontainers.containers.GenericContainer
 import org.testcontainers.junit.jupiter.Container
 import org.testcontainers.junit.jupiter.Testcontainers
 import org.testcontainers.kafka.KafkaContainer
-import org.testcontainers.utility.DockerImageName
 import java.time.Duration
 import java.util.UUID
 import kotlin.test.Test
@@ -39,7 +39,7 @@ class PublishersIT {
         @Container
         @JvmStatic
         val broker: GenericContainer<*> =
-            GenericContainer(DockerImageName.parse("docker.io/library/eclipse-mosquitto:2.0.23"))
+            GenericContainer("eclipse-mosquitto:2.0.23")
                 .withCommand("mosquitto", "-c", "/mosquitto-no-auth.conf")
                 .withExposedPorts(1883)
 
@@ -60,7 +60,7 @@ class PublishersIT {
         val record = consume(ReservedTopics.RAW_POSITIONS_TOPIC)
         assertEquals(deviceId.toString(), record.key())
         assertContentEquals(payload, record.value())
-        assertEquals(eventId.toString(), record.header("eventId"))
+        assertEquals(eventId.toString(), record.header(ReservedHeaders.EVENT_ID))
     }
 
     @Test
@@ -73,7 +73,7 @@ class PublishersIT {
         val record = consume(ReservedTopics.DEAD_LETTER)
         assertEquals(deviceId.toString(), record.key())
         assertContentEquals(payload, record.value())
-        assertEquals("POSITION", record.header("type"))
+        assertEquals("POSITION", record.header(ReservedHeaders.TYPE))
     }
 
     @Test
@@ -92,6 +92,7 @@ class PublishersIT {
             "--server.port=0",
             "--spring.kafka.bootstrap-servers=$bootstrapServers",
             "--mqtt.url=tcp://${broker.host}:${broker.getMappedPort(1883)}",
+            "--mqtt.client-id=ingestion-service-test",
             *args
         )
 

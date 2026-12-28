@@ -110,7 +110,7 @@ class SubscriberConfig {
 
         val password = CharArray(0)
         val keyStore = KeyStore.getInstance("PKCS12")
-        FileInputStream(mqtt.certificate).use { keyStore.load(it, password) }
+        FileInputStream(mqtt.certificatePath).use { keyStore.load(it, password) }
 
         return KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm())
             .apply { init(keyStore, password) }

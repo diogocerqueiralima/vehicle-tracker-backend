@@ -40,7 +40,7 @@ class ReplayConfig {
     ): ReplayPositionProvider {
 
         val positionsFile = requireNotNull(properties.replay?.file) {
-            "INGESTION_REPLAY_FILE is required in replay mode"
+            "INGESTION_REPLAY_FILE is required"
         }
 
         require(Files.isRegularFile(positionsFile) && Files.isReadable(positionsFile)) {

@@ -12,7 +12,7 @@ import java.net.URI
  *
  * @property url URL of the broker, such as `tcp://localhost:1883` or `ssl://localhost:8883`
  * @property clientId id of this client on the broker, unique among the connected clients
- * @property certificate path to the PKCS12 client certificate, without password, only needed for `ssl` URLs
+ * @property certificatePath path to the PKCS12 client certificate, without password, only needed for `ssl` URLs
  * @property sessionExpirySeconds how long the broker keeps the messages for this service while it is disconnected
  */
 @Validated
@@ -22,7 +22,7 @@ data class MqttProperties(
     val url: String,
     @field:NotBlank(message = "MQTT_CLIENT_ID is required")
     val clientId: String,
-    val certificate: String = "",
+    val certificatePath: String = "",
     @field:Positive(message = "MQTT_SESSION_EXPIRY_SECONDS must be positive")
     val sessionExpirySeconds: Long = 3600
 ) {
@@ -39,6 +39,6 @@ data class MqttProperties(
     /** Whether there is a certificate when the URL needs one. */
     @get:AssertTrue(message = "MQTT_CERTIFICATE_PATH is required for an ssl:// broker")
     val isCertificatePresentForSsl: Boolean
-        get() = !url.startsWith("ssl:") || certificate.isNotBlank()
+        get() = !url.startsWith("ssl:") || certificatePath.isNotBlank()
 
 }

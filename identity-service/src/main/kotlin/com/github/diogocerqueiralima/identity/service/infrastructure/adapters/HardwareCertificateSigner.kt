@@ -23,6 +23,7 @@ import org.bouncycastle.openssl.jcajce.JcaPEMWriter
 import org.bouncycastle.operator.OperatorCreationException
 import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder
 import org.slf4j.LoggerFactory
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
 import java.io.IOException
 import java.io.StringWriter
@@ -39,11 +40,13 @@ private val log = LoggerFactory.getLogger(HardwareCertificateSigner::class.java)
  *
  * @property keyPair the key pair of the CA, whose private key stays in the TPM
  * @property caCertificate the certificate of the CA, which the issued certificates point back to
+ * @property crlBaseUrl base URL of the CRL distribution point, without the CRL path
  */
 @Component
 class HardwareCertificateSigner(
     private val keyPair: KeyPair,
-    private val caCertificate: X509Certificate
+    private val caCertificate: X509Certificate,
+    @Value("\${ca.crl.base-url}") private val crlBaseUrl: String
 ) : CertificateSigner {
 
     /**
@@ -108,7 +111,7 @@ class HardwareCertificateSigner(
                         GeneralNames(
                             GeneralName(
                                 GeneralName.uniformResourceIdentifier,
-                                "https://api.mytracker.pt" + ApplicationURIs.CRL_DISTRIBUTION_POINT_URI
+                                crlBaseUrl.trimEnd('/') + ApplicationURIs.CRL_DISTRIBUTION_POINT_URI
                             )
                         )
                     ),
