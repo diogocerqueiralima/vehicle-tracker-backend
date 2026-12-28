@@ -12,13 +12,13 @@ import java.util.*
 /**
  * Processes the positions reported by the devices, producing points.
  */
-class PositionProcessor : Processor<UUID, Position, UUID, Point>() {
+class PointProcessor : Processor<UUID, Position, UUID, Point>() {
 
     private companion object {
         const val KNOTS_TO_METERS_PER_SECOND = 1852f / 3600f
     }
 
-    private val logger = LoggerFactory.getLogger(PositionProcessor::class.java)
+    private val logger = LoggerFactory.getLogger(PointProcessor::class.java)
 
     override fun stores(): List<StoreBuilder<*>> = emptyList()
 
@@ -26,10 +26,13 @@ class PositionProcessor : Processor<UUID, Position, UUID, Point>() {
 
         logger.debug("Processing position record: {}", record)
 
+        // 1. Skip records with null values, which should not happen because the ingestion service validates them
+        val position = record.value() ?: run {
+            logger.error("Position record has null value, skipping: {}", record)
+            return
+        }
 
-        val position = record.value()
-
-        // 1. Without a 2D or 3D fix there is no position to report
+        // 2. Without a 2D or 3D fix there is no position to report
         if (position.fixType != FixType.FIX_2D && position.fixType != FixType.FIX_3D) {
             logger.debug("Position record has no 2D or 3D fix, skipping: {}", record)
             return
@@ -42,7 +45,7 @@ class PositionProcessor : Processor<UUID, Position, UUID, Point>() {
             .setHeading(position.heading)
             .setFixType(position.fixType)
 
-        // 2. Only a 3D fix has an altitude
+        // 3. Only a 3D fix has an altitude
         if (position.fixType == FixType.FIX_3D) {
             point.setAltitude(position.altitude)
         }
