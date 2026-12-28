@@ -15,7 +15,6 @@ import org.testcontainers.containers.GenericContainer
 import org.testcontainers.junit.jupiter.Container
 import org.testcontainers.junit.jupiter.Testcontainers
 import org.testcontainers.kafka.KafkaContainer
-import org.testcontainers.utility.DockerImageName
 import java.time.Duration
 import java.util.UUID
 import kotlin.test.Test
@@ -36,7 +35,7 @@ class DeviceReportHandlerIT {
         @Container
         @JvmStatic
         val broker: GenericContainer<*> =
-            GenericContainer(DockerImageName.parse("docker.io/library/eclipse-mosquitto:2.0.23"))
+            GenericContainer("eclipse-mosquitto:2.0.23")
                 .withCommand("mosquitto", "-c", "/mosquitto-no-auth.conf")
                 .withExposedPorts(MQTT_PORT)
 
@@ -56,6 +55,7 @@ class DeviceReportHandlerIT {
         runApplication<IngestionServiceApplication>(
             "--server.port=0",
             "--mqtt.url=tcp://${broker.host}:${broker.getMappedPort(MQTT_PORT)}",
+            "--mqtt.client-id=ingestion-service-test",
             "--spring.kafka.bootstrap-servers=${kafka.bootstrapServers}"
         ).use {
             device.connect()

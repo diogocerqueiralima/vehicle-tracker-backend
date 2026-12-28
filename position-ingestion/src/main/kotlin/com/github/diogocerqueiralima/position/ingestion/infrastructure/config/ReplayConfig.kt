@@ -1,6 +1,5 @@
 package com.github.diogocerqueiralima.position.ingestion.infrastructure.config
 
-import com.github.diogocerqueiralima.position.ingestion.domain.model.IngestionMode
 import com.github.diogocerqueiralima.position.ingestion.domain.ports.outbound.ReplayPositionProvider
 import com.github.diogocerqueiralima.position.ingestion.domain.services.ReplayReportSource
 import com.github.diogocerqueiralima.position.ingestion.domain.services.ReportSource
@@ -14,10 +13,9 @@ import java.nio.file.Files
 import kotlin.time.toKotlinDuration
 
 /**
- * Creates the beans needed by the replay mode. They only exist when that mode is selected.
+ * Creates the beans needed to replay the positions of a file.
  */
 @Configuration
-@ConditionalOnIngestionMode(IngestionMode.REPLAY)
 class ReplayConfig {
 
     /**
@@ -40,7 +38,7 @@ class ReplayConfig {
     ): ReplayPositionProvider {
 
         val positionsFile = requireNotNull(properties.replay?.file) {
-            "INGESTION_REPLAY_FILE is required in replay mode"
+            "INGESTION_REPLAY_FILE is required"
         }
 
         require(Files.isRegularFile(positionsFile) && Files.isReadable(positionsFile)) {

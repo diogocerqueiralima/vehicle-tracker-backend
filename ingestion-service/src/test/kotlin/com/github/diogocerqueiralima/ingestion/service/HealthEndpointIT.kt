@@ -4,7 +4,6 @@ import org.springframework.boot.runApplication
 import org.testcontainers.containers.GenericContainer
 import org.testcontainers.junit.jupiter.Container
 import org.testcontainers.junit.jupiter.Testcontainers
-import org.testcontainers.utility.DockerImageName
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
@@ -27,7 +26,7 @@ class HealthEndpointIT {
         @Container
         @JvmStatic
         val broker: GenericContainer<*> =
-            GenericContainer(DockerImageName.parse("docker.io/library/eclipse-mosquitto:2.0.23"))
+            GenericContainer("eclipse-mosquitto:2.0.23")
                 .withCommand("mosquitto", "-c", "/mosquitto-no-auth.conf")
                 .withExposedPorts(MQTT_PORT)
 
@@ -37,7 +36,9 @@ class HealthEndpointIT {
     fun `reports UP to a probe without credentials and exposes no other endpoint`() {
         runApplication<IngestionServiceApplication>(
             "--server.port=0",
-            "--mqtt.url=tcp://${broker.host}:${broker.getMappedPort(MQTT_PORT)}"
+            "--spring.kafka.bootstrap-servers=localhost:1",
+            "--mqtt.url=tcp://${broker.host}:${broker.getMappedPort(MQTT_PORT)}",
+            "--mqtt.client-id=ingestion-service-test"
         ).use {
             val port = it.environment.getRequiredProperty("local.server.port")
 

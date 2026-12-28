@@ -56,7 +56,8 @@ jobs:
           LAST_DELIVERED_SHA: ${{ steps.last.outputs.sha }}
           REBUILD_ALL: ${{ inputs.rebuild_all }}
         run: |
-          services=$(bash .github/scripts/changed-images.sh asset-service api-gateway identity-service ingestion-service position-ingestion)
+          services=$(bash .github/scripts/changed-images.sh \
+            asset-service api-gateway identity-service ingestion-service position-ingestion)
           echo "Images to build: ${services:-none}"
           echo "services=$services" >> "$GITHUB_OUTPUT"
 
@@ -94,6 +95,8 @@ jobs:
         if: steps.images.outputs.services != ''
         env:
           SERVICES: ${{ steps.images.outputs.services }}
+          HARBOR_URL: ${{ secrets.HARBOR_URL }}
+          HARBOR_PROJECT: ${{ secrets.HARBOR_PROJECT }}
         run: |
           for service in $SERVICES; do
             (cd "$service/container" && ./buildAndPushContainer.sh)

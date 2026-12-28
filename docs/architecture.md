@@ -35,28 +35,25 @@ For the position data format, see [position-data.md](https://github.com/diogocer
 The devices report their position data in a Protobuf format over MQTT with mTLS for secure communication.
 The backend receives this data through the Ingestion Service and publishes it to the Position Processor through Kafka.
 The Ingestion Service forwards the data object as it receives it, without checking its values.
-The Position Processor validates and processes the position data and publishes it to the Position Inserter, which inserts the processed data into the database.
+The Position Processor validates and processes the position data and publishes points to the processed positions topic.
 
 ```mermaid
 flowchart LR
     D[Vehicle Device] -->|Protobuf position<br/>MQTT over mTLS| I[Ingestion Service]
     IS[Identity Service<br/>CA certificate] -.->|validates device certificate| I
-    I -->|PositionEvent| LP[Position Processor]
-    LP -->|Processed position| LI[Position Inserter]
+    I -->|Position on vehicle_tracker.positions.raw| PP[Position Processor]
+    PP -->|Point on vehicle_tracker.positions.processed| P[(Processed positions)]
 ```
 
 ### Topics
 
 The backend uses the following Kafka topics for position data processing.
 
-
-| Topic                               | Producer           | Consumer           | Description                                                                                                                                                             |
-|-------------------------------------|--------------------|--------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| /devices/{deviceId}/data/position   | Device             | Ingestion Service  | The device publishes its position data to this topic.                                                                                                                   |
-| vehicle_tracker.positions.raw       | Ingestion Service  | Position Processor | The Ingestion Service publishes the position data to this topic for processing.                                                                                         |
-| vehicle_tracker.quality             | Position Processor | Position Inserter  | A 0 to 100 quality score per position.                                                                                                                                  |
-| vehicle_tracker.positions.processed | Position Processor | Position Inserter  | One event per position. Carries latitude and longitude (signed decimal degrees), speed, heading, and altitude when the fix has it (nullable, since 2D fixes have none). |
-| vehicle_tracker.trips               | Position Processor | Position Inserter  | Events for each trip.                                                                                                                                                   |
+| Topic                               | Producer           | Consumer                             | Description                                                                 |
+|-------------------------------------|--------------------|--------------------------------------|-----------------------------------------------------------------------------|
+| /devices/{deviceId}/data/position   | Device             | Ingestion Service                    | The device publishes its position data to this topic.                       |
+| vehicle_tracker.positions.raw       | Ingestion Service  | Position Processor                   | The Ingestion Service publishes the position data to this topic for processing. |
+| vehicle_tracker.positions.processed | Position Processor | Downstream services (not in this repo) | One processed point per position with a valid 2D or 3D fix.                 |
 
 #### vehicle_tracker.positions.processed
 
@@ -70,27 +67,6 @@ One `Point` per valid position. Published by the Position Processor.
 | `speed`     | float           | Speed in m/s.                          |
 | `heading`   | float           | Course in degrees.                     |
 | `fix_type`  | enum            | `FIX_2D` or `FIX_3D`.                  |
-
-#### vehicle_tracker.quality
-
-One event per position. Published by the Position Processor.
-
-| Field | Type | Description |
-|---|---|---|
-| `score` | integer | Quality score from 0 to 100. |
-
-#### vehicle_tracker.trips
-
-Trip events. Published by the Position Processor.
-
-| Field | Type | Description |
-|---|---|---|
-| `trip_id` | UUIDv7 | Id of the trip. |
-| `start_event_id` | UUIDv7 | Event id of the first position of the trip. |
-| `end_event_id` | UUIDv7 | Event id of the last position of the trip. |
-| `status` | enum | `OPEN` or `CLOSED`. |
-
-Positions of a trip can be retrieved by their event ids, since UUIDv7 values are ordered by time.
 
 ## Open points
 

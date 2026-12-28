@@ -53,7 +53,7 @@ class PointProcessor : Processor<UUID, Position, UUID, Point>() {
         val pointRecord = record.withValue(point.build())
 
         context().forward(pointRecord)
-        logger.debug("Forwarded point record: {}", pointRecord)
+        logger.info("Forwarded point record: {}", pointRecord)
     }
 
 }

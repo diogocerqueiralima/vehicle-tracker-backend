@@ -6,10 +6,7 @@ The position-ingestion module simulates a device reporting GPS position data ove
 
 ## What it does
 
-The module connects to an MQTT broker and publishes position reports for one simulated device. It supports two modes:
-
-- **Replay**: unrelated positions read from a file that we produce. See [Modes](modes.md).
-- **Route**: a vehicle moving along a route, from the first waypoint to the last. See [Modes](modes.md).
+The module connects to an MQTT broker and publishes position reports for one simulated device. It supports only **replay**: unrelated positions read from a file that we produce. See [Modes](modes.md).
 
 ## Where it fits
 
@@ -31,8 +28,8 @@ The backend cannot tell the simulated reports from real ones, because they use t
 The module is a Gradle module of this repository.
 
 1. Start a local MQTT broker, for example Mosquitto. Never point the module at a production broker.
-2. Set the configuration through environment variables. See [Configuration](configuration.md).
-3. From the repository root, run:
+2. Set all required configuration through environment variables. See [Configuration](configuration.md).
+3. With the required environment variables exported, from the repository root, run:
 
 ```
 INGESTION_REPLAY_FILE=../docs/position-ingestion/examples/replay.json \
@@ -41,34 +38,38 @@ INGESTION_REPLAY_FILE=../docs/position-ingestion/examples/replay.json \
 
 A relative path is resolved from the module directory, `position-ingestion/`.
 
-The module runs until it is stopped, or until a route finishes when it is configured to stop at the end.
+The module runs until it is stopped, or until the replay file is exhausted when `INGESTION_LOOP` is `false`.
 
-The module has no container image and is not in the build matrix of `.github/workflows/build-backend.yml`, so it is not part of a deployment. Its tests run with the other backend tests.
+The module has a container image built from `position-ingestion/container/Containerfile`. It is in the build matrix of `.github/workflows/build-backend.yml` and its image is pushed by `.github/workflows/delivery.yml`, but it is not deployed to production. Its tests run with the other backend tests.
 
-## Run a simulated trip with Compose
+## Run a simulated trip with Podman Compose
 
 The `position-ingestion` service of [compose.yml](../../compose/compose.yml) replays
 [a route from Lisboa to Castelo Branco](../../compose/routes/lisboa-castelo-branco.json) over MQTT with mTLS. It has one
-position every 10 seconds of driving, so with the default interval the trip of 224 km takes about two and a half hours.
+position every 10 seconds of driving, so with the configured interval the trip of 224 km takes about two and a half hours.
 
 It reads three files, which are not in the repository:
 
-| Variable | File | Default |
-|---|---|---|
-| `DEVICE_CERTIFICATE` | Certificate of the device. Its CN is the id of the device. | `compose/certs/device-test.pem` |
-| `DEVICE_KEY` | Private key of the certificate. | `compose/certs/device-test.key` |
-| `BROKER_CA` | CA that signed the certificate of the broker, in PEM. | `compose/certs/homelab.crt` |
+| Variable             | File                                                       | Required |
+|----------------------|------------------------------------------------------------|----------|
+| `DEVICE_CERTIFICATE` | Certificate of the device. Its CN is the id of the device. | Yes      |
+| `DEVICE_KEY`         | Private key of the certificate.                            | Yes      |
+| `BROKER_CA`          | CA that signed the certificate of the broker, in PEM.      | Yes      |
 
-The paths given in these variables are relative to the `compose` directory. The default broker is
-`ssl://tracker.homelab:8883`, set `MQTT_URL` to use another one.
+The paths given in these variables are relative to the `compose` directory. The compose file has no fallback defaults:
+copy `.env.example` to `.env` at the repository root and fill in the variables listed there, including `MQTT_URL`,
+`INGESTION_REPORT_INTERVAL_SECONDS`, `INGESTION_LOOP` and `POSITION_INGESTION_IMAGE`.
+The entrypoint script derives `MQTT_CLIENT_ID` from the common name (CN) of the device certificate and sets
+`MQTT_TOPIC` to `/devices/{device_id}/data/position`.
+
+From the repository root, run:
 
 ```
 podman-compose -f compose/compose.yml --profile replay up position-ingestion
 ```
 
-The image is `registry.homelab/vehicle-tracker/position-ingestion`, which the delivery workflow builds and
-pushes. Pulling it needs the VPN, the CA of the registry and `podman login registry.homelab`. The `latest`
-tag is used unless `POSITION_INGESTION_TAG` names another one.
+`POSITION_INGESTION_IMAGE` is the full image reference of the position-ingestion image built and pushed by the
+delivery workflow. Pulling it may need the VPN, the CA of the registry and `podman login`.
 
 The route follows the roads of [OpenStreetMap](https://www.openstreetmap.org/copyright), computed with OSRM. The speed
 is the average of each road segment, and the altitude, satellite count and precision values are made up.

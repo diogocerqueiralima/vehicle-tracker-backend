@@ -3,6 +3,7 @@ package com.github.diogocerqueiralima.processor.position.presentation.processor
 import com.github.diogocerqueiralima.schema.proto.FixType
 import com.github.diogocerqueiralima.schema.proto.Point
 import com.github.diogocerqueiralima.schema.proto.Position
+import com.github.diogocerqueiralima.schema.utils.ReservedHeaders
 import org.apache.kafka.streams.processor.api.MockProcessorContext
 import org.apache.kafka.streams.processor.api.Record
 import java.util.UUID
@@ -77,14 +78,14 @@ class PointProcessorTest {
     @Test
     fun `keeps the key, timestamp and headers of the record`() {
         val record = Record(deviceId, position(FixType.FIX_3D), 1_700_000_000_000L)
-        record.headers().add("eventId", "event".toByteArray())
+        record.headers().add(ReservedHeaders.EVENT_ID, "event".toByteArray())
 
         processor.process(record)
 
         val forwarded = context.forwarded().single().record()
         assertEquals(deviceId, forwarded.key())
         assertEquals(1_700_000_000_000L, forwarded.timestamp())
-        assertContentEquals("event".toByteArray(), forwarded.headers().lastHeader("eventId").value())
+        assertContentEquals("event".toByteArray(), forwarded.headers().lastHeader(ReservedHeaders.EVENT_ID).value())
     }
 
     /**

@@ -28,6 +28,8 @@ keystore:
 ca:
   validity:
     days: 30
+  crl:
+    base-url: ${CRL_DISTRIBUTION_POINT_BASE_URL}
 
 # Only health is exposed, for the Kubernetes probes
 management:

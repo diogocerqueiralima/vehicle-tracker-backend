@@ -89,11 +89,11 @@ class PublisherConfig {
      */
     private fun keyManagerFactory(mqtt: MqttProperties): KeyManagerFactory {
 
-        require(mqtt.certificate.isNotBlank()) { "MQTT_CERTIFICATE_PATH is required for an ssl:// broker" }
+        require(mqtt.certificatePath.isNotBlank()) { "MQTT_CERTIFICATE_PATH is required for an ssl:// broker" }
 
         val password = CharArray(0)
         val keyStore = KeyStore.getInstance("PKCS12")
-        FileInputStream(mqtt.certificate).use { keyStore.load(it, password) }
+        FileInputStream(mqtt.certificatePath).use { keyStore.load(it, password) }
 
         return KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm())
             .apply { init(keyStore, password) }

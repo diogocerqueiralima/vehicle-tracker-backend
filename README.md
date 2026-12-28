@@ -66,11 +66,11 @@ flowchart LR
 In each project's `docs` folder you can find more detailed documentation about the architecture, deployment, and other aspects of the system.
 ## Stack
 
-- **Backend**: Java with Spring Boot
+- **Backend**: Kotlin with Spring Boot
 - **Mobile**: Kotlin with Jetpack Compose for Android
 - **Database**: PostgreSQL with TimescaleDB and PostGIS extensions
 - **Messaging**: Kafka, Mosquitto (MQTT broker)
-- **Containerization**: Podman (local and cloud deployment)
+- **Containerization**: Podman and Podman Compose (local and cloud deployment)
 
 ## Features
 - Real-time vehicle tracking

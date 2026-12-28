@@ -10,7 +10,6 @@ import org.springframework.core.io.ClassPathResource
 import org.testcontainers.containers.GenericContainer
 import org.testcontainers.junit.jupiter.Container
 import org.testcontainers.junit.jupiter.Testcontainers
-import org.testcontainers.utility.DockerImageName
 import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -28,7 +27,7 @@ class PositionIngestionUseCaseIT {
         @Container
         @JvmStatic
         val broker: GenericContainer<*> =
-            GenericContainer(DockerImageName.parse("docker.io/library/eclipse-mosquitto:2.0.23"))
+            GenericContainer("eclipse-mosquitto:2.0.23")
                 .withCommand("mosquitto", "-c", "/mosquitto-no-auth.conf")
                 .withExposedPorts(MQTT_PORT)
 
@@ -55,7 +54,6 @@ class PositionIngestionUseCaseIT {
                     "--mqtt.url=tcp://${broker.host}:${broker.getMappedPort(MQTT_PORT)}",
                     "--mqtt.client-id=position-ingestion-integration-test",
                     "--mqtt.topic=$TOPIC",
-                    "--ingestion.mode=replay",
                     "--ingestion.loop=false",
                     "--ingestion.report-interval=100ms",
                     "--ingestion.replay.file=${ClassPathResource("replay.json").file.absolutePath}"
