@@ -6,7 +6,10 @@ The position-ingestion module simulates a device reporting GPS position data ove
 
 ## What it does
 
-The module connects to an MQTT broker and publishes position reports for one simulated device. It supports only **replay**: unrelated positions read from a file that we produce. See [Modes](modes.md).
+The module connects to an MQTT broker and publishes position reports for one simulated device. It supports two modes:
+
+- **Replay**: unrelated positions read from a file that we produce. See [Modes](modes.md).
+- **Route**: a vehicle moving along a route, from the first waypoint to the last. See [Modes](modes.md).
 
 ## Where it fits
 
@@ -38,7 +41,7 @@ INGESTION_REPLAY_FILE=../docs/position-ingestion/examples/replay.json \
 
 A relative path is resolved from the module directory, `position-ingestion/`.
 
-The module runs until it is stopped, or until the replay file is exhausted when `INGESTION_LOOP` is `false`.
+The module runs until it is stopped, or until the replay file is exhausted or a route finishes when `INGESTION_LOOP` is `false`.
 
 The module has a container image built from `position-ingestion/container/Containerfile`. It is in the build matrix of `.github/workflows/build-backend.yml` and its image is pushed by `.github/workflows/delivery.yml`, but it is not deployed to production. Its tests run with the other backend tests.
 

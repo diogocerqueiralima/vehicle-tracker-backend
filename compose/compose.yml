@@ -28,6 +28,7 @@ services:
     environment:
       MQTT_URL: ${MQTT_URL}
       MQTT_CERTIFICATE_PATH: /tmp/device.p12
+      INGESTION_MODE: replay
       INGESTION_REPORT_INTERVAL_SECONDS: ${INGESTION_REPORT_INTERVAL_SECONDS}
       INGESTION_LOOP: ${INGESTION_LOOP}
       INGESTION_REPLAY_FILE: /routes/lisboa-castelo-branco.json
