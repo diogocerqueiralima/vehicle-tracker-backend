@@ -11,9 +11,9 @@ message Point {
 
   double latitude = 1;          // Signed decimal degrees
   double longitude = 2;         // Signed decimal degrees
-  optional double altitude = 3; // Metres above sea level, absent for a 2D fix
-  double speed = 4;             // m/s
-  double heading = 5;           // Degrees clockwise from north
+  optional float altitude = 3;  // Metres above sea level, absent for a 2D fix
+  float speed = 4;              // m/s
+  float heading = 5;            // Degrees clockwise from north
   FixType fix_type = 6;
 
 }

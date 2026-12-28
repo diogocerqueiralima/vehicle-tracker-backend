@@ -62,14 +62,14 @@ The backend uses the following Kafka topics for position data processing.
 
 One `Point` per valid position. Published by the Position Processor.
 
-| Field | Type | Description |
-|---|---|---|
-| `latitude` | double | Signed decimal degrees. |
-| `longitude` | double | Signed decimal degrees. |
-| `altitude` | double, nullable | Altitude in metres. Null for 2D fixes. |
-| `speed` | double | Speed in m/s. |
-| `heading` | double | Course in degrees. |
-| `fix_type` | enum | `FIX_2D` or `FIX_3D`. |
+| Field       | Type            | Description                            |
+|-------------|-----------------|----------------------------------------|
+| `latitude`  | double          | Signed decimal degrees.                |
+| `longitude` | double          | Signed decimal degrees.                |
+| `altitude`  | float, nullable | Altitude in metres. Null for 2D fixes. |
+| `speed`     | float           | Speed in m/s.                          |
+| `heading`   | float           | Course in degrees.                     |
+| `fix_type`  | enum            | `FIX_2D` or `FIX_3D`.                  |
 
 #### vehicle_tracker.quality
 
