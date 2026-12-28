@@ -1,6 +1,7 @@
 package com.github.diogocerqueiralima.ingestion.service.presentation.mqtt
 
 import com.github.diogocerqueiralima.ingestion.service.IngestionServiceApplication
+import com.github.diogocerqueiralima.schema.utils.ReservedTopics
 import com.github.diogocerqueiralima.schema.proto.DeviceReport
 import com.github.diogocerqueiralima.schema.proto.Position
 import com.hivemq.client.mqtt.datatypes.MqttQos
@@ -61,7 +62,7 @@ class DeviceReportHandlerIT {
 
             try {
                 consumer().use { consumer ->
-                    consumer.subscribe(listOf("vehicle_tracker.raw_positions"))
+                    consumer.subscribe(listOf(ReservedTopics.RAW_POSITIONS_TOPIC))
 
                     // The subscription of the service is asynchronous, so publish until a record arrives
                     val record = (1..20).firstNotNullOf {
@@ -78,7 +79,7 @@ class DeviceReportHandlerIT {
 
                     // A report without timestamp fails the validation of the use case, so it is rejected
                     val invalid = report.toBuilder().clearTimestamp().build().toByteArray()
-                    consumer.subscribe(listOf("vehicle_tracker.dlq"))
+                    consumer.subscribe(listOf(ReservedTopics.DEAD_LETTER))
                     device.publishWith()
                         .topic("/devices/$deviceId/data/position")
                         .qos(MqttQos.AT_LEAST_ONCE)
